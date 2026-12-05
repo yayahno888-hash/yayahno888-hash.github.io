@@ -104,8 +104,8 @@ img{display:block;max-width:100%;height:auto}
 .n3d{position:relative;display:inline-block;transform-style:preserve-3d;transform:rotateX(var(--rx,6deg)) rotateY(var(--ry,0deg));will-change:transform}
 .n3d>.face,.n3d>.depth{display:block}
 .n3d>.depth{position:absolute;inset:0;color:var(--c);transform:translateZ(calc(var(--i) * var(--step,.011em) * -1));pointer-events:none;user-select:none}
-/* Y2K-Chrom: Himmel oben, harte dunkle Horizontlinie in der Mitte, Boden-Reflex unten, heller Rand */
-.face{position:relative;transform:translateZ(0);color:transparent;background:linear-gradient(180deg,#ffffff 0%,#eef4fc 16%,#b4c6de 36%,#56688a 47%,#121826 50%,#3c4d6c 53%,#9fb4d2 62%,#e4eefa 76%,#ffffff 86%,#aebfd6 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1px rgba(225,238,255,.55)}
+/* Y2K-Chrom: Himmel oben, harte dunkle Horizontlinie in der Mitte, Boden-Reflex unten (ohne Kontur: die zeigte innere Linien der Schrift) */
+.face{position:relative;transform:translateZ(0);color:transparent;background:linear-gradient(180deg,#ffffff 0%,#eef4fc 16%,#b4c6de 36%,#56688a 47%,#121826 50%,#3c4d6c 53%,#9fb4d2 62%,#e4eefa 76%,#ffffff 86%,#aebfd6 100%);-webkit-background-clip:text;background-clip:text}
 .face>span,.depth>span{display:inline}
 .depth>span::before{content:attr(data-t)}
 /* Funkeln auf dem Chrom (typisch Y2K): kleine Sterne blitzen nacheinander auf */
