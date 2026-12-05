@@ -65,6 +65,9 @@
   const header = document.getElementById('top');
   const navLinks = [...document.querySelectorAll('.nav a')];
   const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href')));
+  // Kontakt steht nicht im Menü, sondern ist der helle Knopf rechts: dort wird er markiert
+  const contactBtn = document.querySelector('.actions .mail');
+  sections.push(document.getElementById('contact'));
   const path = document.querySelector('.path');
   const pathItems = path ? [...path.children] : [];
 
@@ -89,7 +92,9 @@
     if (bar) bar.style.setProperty('--s', (layout.max > 0 ? y / layout.max : 0).toFixed(4));
     let current = -1;
     layout.sectionTops.forEach((top, i) => { if (top - y < innerHeight * 0.4) current = i; });
+    if (y >= layout.max - 4) current = sections.length - 1; // ganz unten: Kontakt, auch wenn der Abschnitt kurz ist
     navLinks.forEach((a, i) => a.classList.toggle('on', i === current));
+    if (contactBtn) contactBtn.classList.toggle('on', current === sections.length - 1);
     if (path) {
       const p = REDUCED ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.75 - (layout.pathTop - y)) / layout.pathHeight));
       path.style.setProperty('--p', p.toFixed(3));
@@ -145,6 +150,64 @@
     menuButton.addEventListener('click', () => setOpen(!header.classList.contains('open')));
     document.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
     addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  }
+
+  /* 7. Easter Egg im Footer: ASCII-Stern dreht sich ständig (36 Bilder aus Blender, img/ascii-star.json).
+        Klick: kurzer Wirbel, dazu tippt sich eine Terminal-Zeile. Läuft nur, wenn er sichtbar ist. */
+  const egg = document.querySelector('.egg');
+  if (egg) {
+    const pre = egg.querySelector('pre');
+    const cmd = egg.querySelector('.cmd');
+    let frames = null;
+    let frame = 0;
+    let speed = 1;      // Bilder pro Schritt (beim Wirbel mehr)
+    let shown = false;
+    let lastStep = 0;
+    const STEP = REDUCED ? 180 : 95; // ms pro Bild: "Bewegung reduzieren" dreht langsamer, nicht aus
+    // Schleife läuft immer (der Browser pausiert sie in versteckten Tabs selbst);
+    // ist der Stern nicht im Bild, wird nur nichts gezeichnet
+    const loop = (now) => {
+      requestAnimationFrame(loop);
+      if (!shown || now - lastStep < STEP) return;
+      lastStep = now;
+      frame = (frame + Math.round(speed)) % frames.length;
+      pre.textContent = frames[frame].join('\n');
+      speed += (1 - speed) * 0.06; // Wirbel läuft weich aus
+    };
+    fetch('img/ascii-star.json').then((r) => r.json()).then((data) => {
+      frames = data;
+      pre.textContent = frames[0].join('\n');
+      requestAnimationFrame(loop);
+      /* Gruß in der Browser-Konsole, für alle, die mit F12 reinschauen */
+      console.log('%c' + frames[0].join('\n'), 'color:#b4c6de;font-family:monospace;line-height:1.05');
+      console.log('%cHallo! Du schaust in den Code – das gefällt mir.\nGebaut von Kyrylo Yakhno, mit three.js, Blender und KI als Coding-Partner.\nTipp: Klick unten im Footer auf den kleinen Stern.\nKontakt: kyryloyakhno@gmail.com', 'color:#b4c6de;font-size:13px;line-height:1.5');
+    }).catch(() => egg.remove());
+    new IntersectionObserver(([e]) => { shown = e.isIntersecting; }).observe(egg);
+
+    const LINES = [
+      'echo "Danke fürs Vorbeischauen."',
+      'sudo hire kyrylo --ausbildung 2027',
+      'git commit -m "Ausbildungsplatz gefunden"',
+    ];
+    let clicks = 0;
+    let typing = null;
+    egg.addEventListener('click', () => {
+      speed = 6;
+      egg.classList.add('on');
+      const text = LINES[clicks++ % LINES.length];
+      clearInterval(typing);
+      let n = 0;
+      cmd.innerHTML = '<b>kyrylo@rostock</b>:~$ ';
+      const prompt = cmd.innerHTML;
+      typing = setInterval(() => {
+        n++;
+        cmd.innerHTML = prompt + text.slice(0, n).replace(/</g, '&lt;');
+        if (n >= text.length) {
+          clearInterval(typing);
+          typing = setTimeout(() => { cmd.textContent = ''; egg.classList.remove('on'); }, 3200);
+        }
+      }, 38);
+    });
   }
 
 })();

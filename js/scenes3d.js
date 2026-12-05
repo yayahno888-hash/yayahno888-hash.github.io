@@ -5,7 +5,7 @@
 (() => {
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
-  const MAX_DPR = PHONE ? 1.5 : 2;
+  const MAX_DPR = PHONE ? 1.25 : 1.5; // Hintergrund-Effekte brauchen keine volle Schärfe, spart viel Rechenzeit
   const pointer = { x: 0, y: 0 }; // -1 … 1, für alle Szenen
   addEventListener('pointermove', (e) => {
     pointer.x = (e.clientX / innerWidth) * 2 - 1;
